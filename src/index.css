@@ -1,0 +1,125 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #FAF9F6;
+  --color-cream-tint: #F2F6F4;
+  --color-emerald: #2E6F5E;
+  --color-teal: #317873;
+  --color-emerald-light: #5FA392;
+  --color-emerald-dark: #245547;
+  --color-orange: #E67E22;
+  --color-orange-light: #F2A65C;
+  --color-orange-dark: #B86A1E;
+  --color-slate: #1E293B;
+  --color-muted: #475569;
+  --color-slate-light: #64748B;
+  --color-border: #E2E8F0;
+  --color-white: #FFFFFF;
+
+  --font-heading: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #FAF9F6;
+  color: #1E293B;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(46, 111, 94, 0.1);
+}
+
+.card-shadow {
+  box-shadow: 0 2px 20px rgba(46, 111, 94, 0.08), 0 1px 4px rgba(0,0,0,0.04);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 8px 40px rgba(46, 111, 94, 0.15), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.orange-shadow {
+  box-shadow: 0 4px 24px rgba(230, 126, 34, 0.3);
+}
+
+.section-bg-alt {
+  background: linear-gradient(135deg, #F2F6F4 0%, #EDF4F1 100%);
+}
+
+.hero-gradient {
+  background: radial-gradient(ellipse at 70% 50%, rgba(46,111,94,0.07) 0%, transparent 65%),
+              radial-gradient(ellipse at 20% 80%, rgba(230,126,34,0.05) 0%, transparent 55%),
+              #FAF9F6;
+}
+
+.progress-bar-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 9999;
+  background: rgba(46,111,94,0.1);
+}
+
+.timeline-line {
+  background: linear-gradient(to bottom, #2E6F5E, #E67E22);
+}
+
+/* Infinite marquee for Hasil Karya desktop track */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 35s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .animate-marquee-track {
+  animation-play-state: paused;
+}
+
+.quiz-option {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.quiz-option:hover {
+  transform: translateY(-1px);
+}
+
+/* Subtle grid pattern for hero section */
+.grid-pattern {
+  background-image:
+    linear-gradient(to right, #2E6F5E 1px, transparent 1px),
+    linear-gradient(to bottom, #2E6F5E 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.09;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 0%, transparent 100%);
+}
