@@ -128,10 +128,26 @@ export const product = {
 
 // Order helpers
 export const order = {
-  create: (data: Database['public']['Tables']['orders']['Insert']) =>
-    safeSupabaseCall<Database['public']['Tables']['orders']['Row']>(client =>
-      client.from('orders').insert(data).select().single()
-    ),
+  create: async (data: Database['public']['Tables']['orders']['Insert']) => {
+    if (!supabase) {
+      return { data: null as any, error: new Error('Supabase not configured') };
+    }
+    try {
+      const { data: created, error } = await (supabase as any)
+        .from('orders')
+        .insert(data)
+        .select()
+        .single();
+      if (error) {
+        console.error('[Supabase] order.create failed:', error);
+        return { data: null, error: error instanceof Error ? error : new Error(String(error)) };
+      }
+      return { data: created, error: null };
+    } catch (error) {
+      console.error('[Supabase] order.create failed:', error);
+      return { data: null, error: error instanceof Error ? error : new Error(String(error)) };
+    }
+  },
   getByUser: (userId: string) =>
     safeSupabaseCall<Database['public']['Tables']['orders']['Row'][]>(client =>
       client.from('orders').select('*').eq('user_id', userId).order('created_at', { ascending: false })

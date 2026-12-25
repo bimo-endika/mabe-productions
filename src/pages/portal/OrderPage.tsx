@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation, Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import type { OrderRequest } from '../../types/database';
-import { order } from '../../lib/supabase';
+import { order, profile as profileApi } from '../../lib/supabase';
 import { jsPDF } from 'jspdf';
 
 type PackageType = OrderRequest['package_type'];
@@ -124,22 +124,37 @@ export default function OrderPage() {
       package_type: form.package_type,
       platform: form.platform,
       education_level: form.education_level!,
-      rental_months: form.package_type === 'sewaan' ? form.rental_months : null,
+      rental_months: form.package_type === 'sewaan' ? Number(form.rental_months) : null,
       estimated_price: estimatedPrice(form.package_type, form.education_level, form.rental_months || 3),
-      grade_level: null,
-      subject: form.subject,
-      topic: form.topic,
+      subject: form.subject || null,
+      topic: form.topic || null,
       features: form.features,
-      material_link: form.material_link,
-      deadline: form.deadline,
-      notes: form.notes,
+      material_link: form.material_link || null,
+      deadline: form.deadline || null,
+      notes: form.notes || null,
       status: 'menunggu_konfirmasi_wa' as const,
       admin_notes: null,
       result_url: null,
     };
     try {
-      let created: OrderRequest | null = null;
-      created = await order.create(orderData as any);
+      // Pastikan profil pengguna tersedia agar constraint FK orders.user_id -> profiles(id) terpenuhi.
+      const existingProfile = await profileApi.get(user.id);
+      if (!existingProfile) {
+        await profileApi.create({
+          id: user.id,
+          full_name: form.full_name || 'Pelanggan',
+          institution: null,
+          whatsapp: null,
+          role: 'customer',
+        });
+      }
+
+      const { data: created, error } = await order.create(orderData as any);
+      if (error) {
+        console.error('[Order] Gagal menyimpan pesanan:', error);
+        alert(`Gagal menyimpan pesanan: ${error.message}`);
+        return;
+      }
       if (created) {
         setCreatedOrder(created);
         setShowConfirmation(true);
@@ -147,8 +162,8 @@ export default function OrderPage() {
         alert('Gagal menyimpan pesanan. Silakan coba lagi.');
       }
     } catch (err) {
-      console.error(err);
-      alert('Terjadi kesalahan saat menyimpan pesanan.');
+      console.error('[Order] Terjadi kesalahan saat menyimpan pesanan:', err);
+      alert(err instanceof Error ? `Gagal menyimpan pesanan: ${err.message}` : 'Terjadi kesalahan saat menyimpan pesanan.');
     } finally {
       setIsSubmitting(false);
       setDuplicatePrevention(false);
