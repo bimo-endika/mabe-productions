@@ -13,7 +13,7 @@ const itemVariants = {
 export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { signIn, signUp, loading: authLoading } = useAuth();
+  const { signIn, signUp, loading: authLoading, profile } = useAuth();
 
   const [isLogin, setIsLogin] = useState(true);
   const [form, setForm] = useState({
@@ -27,8 +27,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
-
-  const from = (location.state as { from?: Location })?.from?.pathname || '/dashboard';
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -50,19 +48,37 @@ export default function LoginPage() {
 
     setSubmitting(true);
     try {
+      const redirectParam = new URLSearchParams(location.search).get('redirect') || '/pesan';
+
       if (isLogin) {
         const { error } = await signIn(form.email, form.password);
         if (error) throw error;
+
+        setSuccess(true);
+        setTimeout(() => {
+          const role = profile?.role;
+          navigate(role === 'admin' ? '/admin' : redirectParam, { replace: true });
+        }, 1500);
       } else {
-        const { error } = await signUp(form.email, form.password, form.fullName);
+        const { user: newUser, session: newSession, error } = await signUp(form.email, form.password, form.fullName);
         if (error) throw error;
+
+        if (!newSession && newUser) {
+          setSubmitError('Pendaftaran berhasil! Silakan cek kotak masuk email Anda untuk konfirmasi sebelum masuk (atau nonaktifkan \'Confirm email\' di pengaturan Supabase).');
+          setIsLogin(true);
+          return;
+        }
+
+        setSuccess(true);
+        setTimeout(() => {
+          navigate(redirectParam, { replace: true });
+        }, 1500);
       }
-      setSuccess(true);
-      setTimeout(() => {
-        navigate(from, { replace: true });
-      }, 1500);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Terjadi kesalahan. Silakan coba lagi.');
+      const message = err instanceof Error ? err.message : 'Terjadi kesalahan. Silakan coba lagi.';
+      setSubmitError(message.includes('Email not confirmed')
+        ? 'Email belum dikonfirmasi. Cek kotak masuk/spam email Anda untuk tautan verifikasi, atau konfirmasi akun di dashboard Supabase.'
+        : message);
     } finally {
       setSubmitting(false);
     }

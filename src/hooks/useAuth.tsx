@@ -8,8 +8,8 @@ interface AuthContextType {
   profile: Profile | null;
   session: Session | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, fullName?: string) => Promise<{ error: Error | null }>;
+  signIn: (email: string, password: string) => Promise<{ user: User | null; session: Session | null; error: Error | null }>;
+  signUp: (email: string, password: string, fullName?: string) => Promise<{ user: User | null; session: Session | null; error: Error | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -84,24 +84,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     if (!supabase) {
-      return { error: new Error('Supabase not configured') };
+      return { user: null, session: null, error: new Error('Supabase not configured') };
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error ? new Error(error.message) : null };
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    return { user: data?.user ?? null, session: data?.session ?? null, error: error ? new Error(error.message) : null };
   };
 
   const signUp = async (email: string, password: string, fullName?: string) => {
     if (!supabase) {
-      return { error: new Error('Supabase not configured') };
+      return { user: null, session: null, error: new Error('Supabase not configured') };
     }
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { full_name: fullName },
       },
     });
-    return { error: error ? new Error(error.message) : null };
+    return { user: data?.user ?? null, session: data?.session ?? null, error: error ? new Error(error.message) : null };
   };
 
   const signOut = async () => {

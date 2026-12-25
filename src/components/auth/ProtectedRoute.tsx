@@ -4,13 +4,11 @@ import { useAuth } from '../../hooks/useAuth';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   allowedRoles?: ('customer' | 'admin')[];
-  fallbackPath?: string;
 }
 
 export function ProtectedRoute({
   children,
   allowedRoles = ['customer', 'admin'],
-  fallbackPath = '/login',
 }: ProtectedRouteProps) {
   const { user, profile, loading } = useAuth();
   const location = useLocation();
@@ -24,7 +22,7 @@ export function ProtectedRoute({
   }
 
   if (!user) {
-    return <Navigate to={fallbackPath} state={{ from: location }} replace />;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />;
   }
 
   const role = profile?.role;
